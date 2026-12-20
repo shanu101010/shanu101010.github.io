@@ -1,0 +1,22 @@
+PORTFOLIO CMS - QUICK SETUP
+
+FILES
+- portfolio-connected.html: portfolio with optional Supabase live content. Keep your existing project asset folders beside it.
+- portfolio-admin.html: private admin dashboard for projects and blog posts.
+- supabase-setup.sql: database tables and row-level security policies.
+
+SETUP
+1. Create a free project at https://supabase.com/ and open SQL Editor.
+2. Paste and run all of supabase-setup.sql.
+3. In Supabase Authentication > Providers, keep Email enabled. Create your own user in Authentication > Users (invite/create user). Do not enable public sign-ups.
+4. Copy the user UUID from Authentication > Users. Run the final INSERT statement in the SQL file, replacing the placeholder UUID. This allowlists your account as the only content admin.
+5. Open Project Settings > API. Copy Project URL and anon/public key. The anon key is designed to be used in browser code; never paste a service_role/secret key into either HTML file.
+6. Paste the URL and anon key into BOTH files, replacing YOUR_SUPABASE_PROJECT_URL and YOUR_SUPABASE_ANON_PUBLIC_KEY.
+7. Host portfolio-connected.html and portfolio-admin.html on the same static host (e.g. GitHub Pages). Keep the existing projects/ and logos/ asset folders in the same relative locations.
+8. Visit /portfolio-admin.html, log in, and manage Projects and Posts. Set Published to show content publicly; Draft hides it.
+
+IMPORTANT
+- The portfolio reads only published rows. If the Projects table is empty, it keeps the original built-in projects as a fallback.
+- Image URL/path must be reachable by visitors. Existing relative paths such as projects/project-1/cover.png work if those files are in your deployed repo. For images uploaded later, use a public Supabase Storage URL (create a public bucket named portfolio-media and paste its public URL).
+- The dashboard is private because the SQL policies allow writes only for UUIDs in public.admins. Do not expose the service_role key.
+- This uses Supabase free tier; quotas and limits may change.
