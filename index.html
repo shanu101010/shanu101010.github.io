@@ -184,15 +184,55 @@ box-shadow:0 8px 14px -8px rgba(0,0,0,.22);transition:opacity .25s}
 /* Keep the hero lettering monochrome in both themes. */
 h1>span:not(.px){color:#454545;text-shadow:calc(var(--ox)*.011em) calc(var(--oy)*.011em) 0 #333,calc(var(--ox)*.022em) calc(var(--oy)*.022em) 0 #292929,calc(var(--ox)*.033em) calc(var(--oy)*.033em) 0 #222,calc(var(--ox)*.044em) calc(var(--oy)*.044em) 0 #1c1c1c,calc(var(--ox)*.055em) calc(var(--oy)*.055em) 0 #171717,calc(var(--ox)*.066em) calc(var(--oy)*.066em) 0 #111,calc(var(--ox)*.077em) calc(var(--oy)*.077em) 0 #0c0c0c,calc(var(--ox)*.088em) calc(var(--oy)*.088em) 0 #080808,calc(var(--ox)*.12em) calc(var(--oy)*.14em) .12em rgba(0,0,0,.22)}
 :root[data-theme="dark"] h1>span:not(.px){color:#e7e7e3;text-shadow:calc(var(--ox)*.011em) calc(var(--oy)*.011em) 0 #d0d0cc,calc(var(--ox)*.022em) calc(var(--oy)*.022em) 0 #bdbdb9,calc(var(--ox)*.033em) calc(var(--oy)*.033em) 0 #aaa,calc(var(--ox)*.044em) calc(var(--oy)*.044em) 0 #999,calc(var(--ox)*.055em) calc(var(--oy)*.055em) 0 #888,calc(var(--ox)*.066em) calc(var(--oy)*.066em) 0 #777,calc(var(--ox)*.077em) calc(var(--oy)*.077em) 0 #666,calc(var(--ox)*.088em) calc(var(--oy)*.088em) 0 #555,calc(var(--ox)*.12em) calc(var(--oy)*.14em) .12em rgba(0,0,0,.55)}
-/* Keep all photographs and artwork in their original full colour. Only the UI palette is monochrome. */
-#dock img{filter:none}
-/* Project artwork and project-page images retain their original colours. */
+/* Keep hero cut-outs and any future project artwork in original colour. Preserve the 3D drop shadows. */
 #projects .card .art,#pg-creations .card .art,.card .art.filler,.pimg.filler{filter:none}
 .tab:hover,.tab:focus,.tab:focus-within{box-shadow:0 18px 30px -18px rgba(0,0,0,.24)}
 #about .abt{box-shadow:0 30px 44px -24px rgba(0,0,0,.22)}
 .skills li:hover{box-shadow:0 12px 20px -10px rgba(0,0,0,.35)}
 
+
+/* ===== MOBILE POLISH + SUPABASE PROJECT EMPTY STATE ===== */
+.empty-projects{grid-column:1/-1;width:100%;margin:0;padding:28px 20px;border:1px dashed var(--line);border-radius:16px;color:var(--mute);font-size:15px;line-height:1.6;text-align:center}
+@media (max-width:600px){
+  html{scroll-padding-top:72px}
+  body{overflow-x:hidden}
+  main>section{padding:96px 20px 64px}
+  #home{min-height:100svh;padding:0 16px 90px;overflow:hidden}
+  #home h1{max-width:100%;font-size:clamp(39px,10.8vw,58px);white-space:nowrap}
+  #home .sub{padding:0 16px;font-size:15px;width:100%}
+  #about .abt{width:100%;min-height:0;padding:18px;gap:18px;border-radius:17px}
+  #about .abt .photo{flex:none;width:100%;height:230px}
+  #about .abt h3{font-size:27px;line-height:1.15}
+  .skills{gap:10px}
+  .skills li{width:64px;height:64px}
+  #projects .slider,#projects .vp,#projects .cards{width:100%;max-width:100%;min-width:0}
+  #projects .vp{padding:14px 5px 26px;margin:-14px -5px -26px}
+  #projects .cards{gap:16px}
+  #projects .cards .card{flex-basis:100%;min-width:0;height:300px;padding:20px}
+  .card h3{font-size:20px}
+  .ctl{gap:10px;margin-top:24px}
+  .ctl button{padding:9px 15px;font-size:14px}
+  .tab{width:100%;padding:16px;border-radius:14px}
+  .row2{flex-direction:column;align-items:flex-start;gap:6px;font-size:16px}
+  .row2 span{font-size:14px;line-height:1.45}
+  .tab .more p{font-size:15px}
+  #contact .mail{display:inline-block;max-width:100%;font-size:clamp(20px,5.6vw,30px);overflow-wrap:anywhere}
+  .soc{gap:10px}
+  .soc a{padding:10px 17px;font-size:14px}
+  .page{padding:96px 20px 64px}
+}
+@media (max-width:380px){
+  main>section{padding-left:17px;padding-right:17px}
+  #home h1{font-size:38px}
+  #about .abt{padding:15px}
+  #projects .cards .card{height:285px;padding:18px}
+  .tab{padding:14px}
+  .row2 span{font-size:13px}
+}
+@media (hover:none){.skills li:hover{transform:none;box-shadow:none}}
+
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <div id="grid"></div>
@@ -348,81 +388,7 @@ function mk(s,auto){var tr=s.querySelector('.cards'),cs=tr.children,dots=s.query
    EDIT YOUR CONTENT HERE
    ============================================================ */
 var DATA_FALLBACK = {
-  projects: [
-    {
-      id:   'ikea-customer-analytics',
-      t:    'IKEA Gifting Customer Analytics',
-      s:    'Data Analytics · Python, SQL, Power BI · 2026',
-      img:  'projects/project - 1 ikea/Screenshot (115).png',
-      a: '#bdbdb7', b: '#777777', c: '#e5e5e1',
-      desc: [
-        'Segmented customers into 6 distinct behavioral cohorts using RFM (Recency, Frequency, Monetary) modeling to guide targeted retention strategy.',
-        'Uncovered that 22% of "Champions" drive 68% of total revenue alongside a 50.86% churn rate using a 90-day inactivity threshold.'
-      ],
-      tags: ['Python', 'SQL', 'Power BI', 'RFM Segmentation'],
-      links: [
-        { t: 'GitHub Repository', u: 'https://github.com/shanu101010/ikea-customer-analytics-rfm/blob/main/README.md' }
-      ]
-    },
-    {
-      id:   'cricket-pressure-analytics',
-      t:    'T20 Cricket Pressure & Win Probability',
-      s:    'Sports Analytics · Power BI, Data Modeling · 2026',
-      img:  'projects/project - 3 rr cricket analytics/Screenshot (114).png',
-      a: '#b8b8b3', b: '#deded9', c: '#666666',
-      desc: [
-        'Built a sample-size adjusted match-pressure framework and interactive performance dashboard for Rajasthan Royals SupeRR Selector Season 2.',
-        'Evaluated player clutch performance under high-pressure overs and win-probability swings using structured statistical metrics.'
-      ],
-      tags: ['Power BI', 'Sports Analytics', 'Statistical Modeling', 'DAX'],
-      links: []
-    },
-    {
-      id:   'cyberbullying-detection',
-      t:    'Cyberbullying Detection System',
-      s:    'Applied AI & NLP · Python, TensorFlow/Keras, Flask · 2026',
-      img:  'projects/project - 2 - cyber/Screenshot (92).png',
-      a: '#d0d0cc', b: '#777777', c: '#999999',
-      desc: [
-        'Deployed an end-to-end Flask web application using a deep learning NLP classifier for real-time text toxicity detection.',
-        'Integrated custom lexical filtering alongside a user-feedback capture loop for iterative model retraining and product refinement.'
-      ],
-      tags: ['Python', 'NLP', 'TensorFlow/Keras', 'Flask'],
-      links: [
-        { t: 'GitHub Repository', u: 'https://github.com/shanu101010/Cyberbullying-detection-major-project-Ngit2k26' }
-      ]
-    },
-    {
-      id:   'resource-allocation-ux',
-      t:    'Resource Allocation System (Techolution)',
-      s:    'UX & Product Design · Figma · 2026',
-      img:  'projects/project - 4/Dashboard.png',
-      a: '#bdbdb7', b: '#e5e5e1', c: '#777777',
-      desc: [
-        'Designed an end-to-end UX workflow and interface for workforce and resource allocation during Techolution’s company hackathon.',
-        'Streamlined project assignment visibility and capacity tracking, advancing to the finalist round.'
-      ],
-      tags: ['Figma', 'UX Design', 'Product Thinking', 'Wireframing'],
-      links: [
-        { t: 'View Projects Assignment PDF', u: 'projects/project - 4/Projects Assignment.pdf' }
-      ]
-    },
-    {
-      id:   'techolution-brand-merch',
-      t:    'Techolution Brand Merch Design',
-      s:    'Brand & Visual Design · Figma · 2026',
-      img:  'projects/project - 5/1.png',
-      a: '#d0d0cc', b: '#666666', c: '#bdbdb7',
-      desc: [
-        'Created custom apparel and company merchandise concepts aligned with Techolution’s visual identity and engineering culture.',
-        'Developed print-ready graphic variations and visual mockups across multiple merchandise formats.'
-      ],
-      tags: ['Figma', 'Brand Identity', 'Visual Design'],
-      links: [
-        { t: 'View Merch Lookbook PDF', u: 'projects/project - 5/10.pdf' }
-      ]
-    }
-  ],
+  projects: [],
 
   blogs: [
     {
@@ -443,13 +409,41 @@ function cardHTML(o){return '<a class="card" href="#'+o.id+'">'+artHTML(o,'art')
 function blogHTML(o){return '<div class="card bcard">'+artHTML(o,'art')+'<h3>'+o.t+'</h3><small>'+o.d+'</small><p>'+o.s+'</p><a class="lk" href="'+o.u+'" target="_blank" rel="noopener">Follow on Substack ↗</a></div>'}
 function pageHTML(o){return '<section class="page" id="pg-'+o.id+'"><a class="back" href="#projects">← Back</a><h2>'+o.t+'</h2><p class="meta">'+o.s+'</p>'+artHTML(o,'pimg')+o.desc.map(function(x){return '<p>'+x+'</p>'}).join('')+'<div class="chips">'+o.tags.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div><div class="acts">'+o.links.map(function(l){return '<a class="btn" href="'+l.u+'" target="_blank" rel="noopener">'+l.t+' ↗</a>'}).join('')+'</div></section>'}
 function render(){
- document.querySelector('#projects .cards').innerHTML=DATA.projects.map(cardHTML).join('');
+ document.querySelector('#projects .cards').innerHTML=DATA.projects.length?DATA.projects.map(cardHTML).join(''):'<p class="empty-projects">New projects are being added. Check back soon.</p>';
  var ab=document.querySelector('#projects .all');if(ab)ab.outerHTML='<a class="alllink" href="#creations">All projects</a>';
  document.querySelector('#blogs .list').outerHTML='<div class="slider"><div class="vp"><div class="cards">'+DATA.blogs.map(blogHTML).join('')+'</div></div><div class="ctl"><button class="arr" data-d="-1" aria-label="Previous post">‹</button><span class="dots"></span><button class="arr" data-d="1" aria-label="Next post">›</button></div></div>';
- document.querySelector('main').insertAdjacentHTML('beforeend','<section class="page" id="pg-creations"><a class="back" href="#home">← Back</a><h2>All Projects</h2><p>Everything I have built across data analytics, AI, and design. Tap a project to open it.</p><div class="pgrid">'+DATA.projects.map(cardHTML).join('')+'</div></section>'+DATA.projects.map(pageHTML).join(''));
+ document.querySelector('main').insertAdjacentHTML('beforeend','<section class="page" id="pg-creations"><a class="back" href="#home">← Back</a><h2>All Projects</h2><p>Everything I have built across data analytics, AI, and design. Tap a project to open it.</p><div class="pgrid">'+(DATA.projects.length?DATA.projects.map(cardHTML).join(''):'<p class="empty-projects">New projects will appear here once published from the admin dashboard.</p>')+'</div></section>'+DATA.projects.map(pageHTML).join(''));
  document.querySelectorAll('.card').forEach(bindTilt)}
-render();
-document.querySelectorAll('.slider').forEach(function(s,k){mk(s,k==0)});
+// Supabase CMS: project cards now come only from published database rows.
+// Existing hardcoded project cards and images have intentionally been removed.
+var SUPABASE_URL = 'https://vvfbsfjmkiaklkczrhjg.supabase.co';
+var SUPABASE_ANON_KEY = 'sb_publishable_ZXBkCRUVbhr9opA-xWPwJQ_JJJF_Qil';
+async function loadPortfolioContent(){
+  try {
+    if (!window.supabase) throw new Error('Supabase client library did not load.');
+    var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    var results = await Promise.all([
+      client.from('projects').select('*').eq('published', true).order('sort_order').order('title'),
+      client.from('blogs').select('*').eq('published', true).order('sort_order').order('title')
+    ]);
+    if (results[0].error) throw results[0].error;
+    DATA.projects = (results[0].data || []).map(function(r){return {
+      id:r.id,t:r.title,s:r.subtitle||'',img:r.image_url||'',
+      a:r.accent_a||'#bdbdb7',b:r.accent_b||'#777777',c:r.accent_c||'#e5e5e1',
+      desc:Array.isArray(r.description)?r.description:[],tags:Array.isArray(r.tags)?r.tags:[],links:Array.isArray(r.links)?r.links:[]
+    }});
+    if (!results[1].error && results[1].data) DATA.blogs = results[1].data.map(function(r){return {
+      t:r.title,d:r.date_label||'',s:r.summary||'',img:r.image_url||'',u:r.url||'#',
+      a:r.accent_a||'#bdbdb7',b:r.accent_b||'#777777',c:r.accent_c||'#e5e5e1'
+    }});
+  } catch(err) {
+    console.error('Portfolio CMS could not load:', err);
+    DATA.projects = [];
+  }
+  render();
+  document.querySelectorAll('.slider').forEach(function(s,k){mk(s,k==0)});
+}
+loadPortfolioContent();
 function scrollToAnchor(target,behavior){
  if(!target)return;
  requestAnimationFrame(function(){
@@ -474,7 +468,7 @@ if(!window.THREE){requestAnimationFrame(function loop(){gx+=(tx-gx)*.15;gy+=(ty-
 
 var cv=document.getElementById('gl'),W=innerWidth,H=innerHeight;
 var R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(W,H,false);
+R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.setSize(W,H,false);
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;
 var scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(0,W,0,-H,-1000,1000);
 
@@ -492,7 +486,7 @@ red=new THREE.MeshPhysicalMaterial({color:0xc4102e,metalness:.2,roughness:.12,cl
 leaf=M(0x7fae6a,.9,.2);
 
 function ex(shape,d,b){var g=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:10,curveSegments:28});g.center();return g}
-var cv2=document.getElementById('glb'),R2=new THREE.WebGLRenderer({canvas:cv2,alpha:true,antialias:true});R2.setPixelRatio(Math.min(devicePixelRatio,2));R2.setSize(W,H,false);R2.outputEncoding=THREE.sRGBEncoding;R2.toneMapping=THREE.ACESFilmicToneMapping;
+var cv2=document.getElementById('glb'),R2=new THREE.WebGLRenderer({canvas:cv2,alpha:true,antialias:true});R2.setPixelRatio(Math.min(devicePixelRatio,1.5));R2.setSize(W,H,false);R2.outputEncoding=THREE.sRGBEncoding;R2.toneMapping=THREE.ACESFilmicToneMapping;
 var scene2=new THREE.Scene(),rings=[],roseB=new THREE.MeshStandardMaterial({color:0x999999,metalness:1,roughness:.18,envMap:new THREE.PMREMGenerator(R2).fromScene(env,0.02).texture,envMapIntensity:1.2});
 function ring(y){var g=new THREE.Group(),a=new THREE.TorusGeometry(.34,.1,14,20,Math.PI),b=a.clone();a.rotateZ(Math.PI/2);b.rotateZ(-Math.PI/2);g.add(new THREE.Mesh(a,rose));g.position.y=y;g.rotation.y=1;var k=new THREE.Mesh(b,roseB);k.matrixAutoUpdate=false;scene2.add(k);rings.push({g:g,k:k});return g}
 var B={
@@ -552,7 +546,12 @@ function step(c,t){
 function resize(){W=innerWidth;H=innerHeight;R.setSize(W,H,false);R2.setSize(W,H,false);cam.right=W;cam.bottom=-H;cam.updateProjectionMatrix();chains.forEach(function(c){c.init=false;c.fh=parseFloat(getComputedStyle(document.getElementById('word')).fontSize)})}
 addEventListener('resize',resize);
 
+var rafId=0,lastFrame=0,running=true,frameInterval=1000/60;
 function loop(t){
+ if(!running)return;
+ // Keep simulation and rendering on a consistent 60fps cadence, even on high-refresh displays.
+ if(lastFrame&&t-lastFrame<frameInterval-1){rafId=requestAnimationFrame(loop);return}
+ lastFrame=t;
  gx+=(tx-gx)*.15;gy+=(ty-gy)*.15;grid.style.setProperty('--mx',gx+'px');grid.style.setProperty('--my',gy+'px');
  mvx*=.88;mvy*=.88;
  var ex=mx<0?W*.4:mx,ey=my<0?H*.4:my;
@@ -560,8 +559,13 @@ function loop(t){
  h1.style.setProperty('--ox',(.2-tiltY*1.6).toFixed(3));h1.style.setProperty('--oy',(.8+tiltX*1.6).toFixed(3));
  chains.forEach(function(c){step(c,t)});
  scene.updateMatrixWorld();rings.forEach(function(q){q.k.matrix.copy(q.g.matrixWorld);q.k.matrixWorldNeedsUpdate=true});R2.render(scene2,cam);
- R.render(scene,cam);requestAnimationFrame(loop)}
-document.fonts&&document.fonts.ready?document.fonts.ready.then(function(){chains.forEach(function(c){c.init=false});requestAnimationFrame(loop)}):requestAnimationFrame(loop);
+ R.render(scene,cam);rafId=requestAnimationFrame(loop)}
+function startLoop(){if(!running||rafId)return;lastFrame=0;rafId=requestAnimationFrame(loop)}
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){running=false;if(rafId)cancelAnimationFrame(rafId);rafId=0;lastFrame=0}
+ else{running=true;startLoop()}
+});
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){chains.forEach(function(c){c.init=false});startLoop()})}else{startLoop()}
 })();
 </script>
 <script>

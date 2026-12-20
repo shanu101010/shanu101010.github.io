@@ -12,8 +12,8 @@
  <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="sectionTitle">Projects</h2><button id="newBtn">+ Add new</button></div><div id="items" class="grid"></div></div>
  <form id="editor" class="panel hidden"><h2 id="formTitle">Add item</h2><input id="recordId" type="hidden">
   <label>Title</label><input id="title" required>
-  <div id="projectFields"><label>Subtitle</label><input id="subtitle" placeholder="Data Analytics · Python, SQL · 2026"><label>Image URL or path</label><input id="image" placeholder="projects/example/cover.png"><label>Description (one paragraph per line)</label><textarea id="description"></textarea><label>Tags (comma separated)</label><input id="tags"><label>Links (one per line: Label | https://...)</label><textarea id="links"></textarea></div>
-  <div id="blogFields" class="hidden"><label>Date label</label><input id="dateLabel" placeholder="December 2026"><label>Short summary</label><textarea id="summary"></textarea><label>Image URL or path</label><input id="blogImage"><label>Post URL</label><input id="url" placeholder="https://..."></div>
+  <div id="projectFields"><label>Subtitle</label><input id="subtitle" placeholder="Data Analytics · Python, SQL · 2026"><label>Image URL (optional)</label><input id="image" placeholder="Paste a public image URL, or upload below"><label>Upload project image</label><input id="projectFile" type="file" accept="image/*"><p class="muted">Images upload to your Supabase portfolio-media bucket. Maximum 5 MB.</p><label>Description (one paragraph per line)</label><textarea id="description"></textarea><label>Tags (comma separated)</label><input id="tags"><label>Links (one per line: Label | https://...)</label><textarea id="links"></textarea></div>
+  <div id="blogFields" class="hidden"><label>Date label</label><input id="dateLabel" placeholder="December 2026"><label>Short summary</label><textarea id="summary"></textarea><label>Image URL (optional)</label><input id="blogImage"><label>Upload post image</label><input id="blogFile" type="file" accept="image/*"><p class="muted">Images upload to your Supabase portfolio-media bucket. Maximum 5 MB.</p><label>Post URL</label><input id="url" placeholder="https://..."></div>
   <div class="row"><div><label>Sort order</label><input id="sortOrder" type="number" value="0"></div><div><label>Visibility</label><select id="published"><option value="true">Published</option><option value="false">Draft / hidden</option></select></div></div>
   <div class="actions"><button type="submit">Save changes</button><button type="button" id="cancel" class="secondary">Cancel</button></div>
  </form>
@@ -38,6 +38,34 @@ $('loginBtn').onclick=async()=>{if(!configured){say('First add your Supabase URL
 $('logout').onclick=async()=>{await db.auth.signOut();showApp(false);say('Logged out.')};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));$('newBtn').onclick=clearForm;$('cancel').onclick=()=>$('editor').classList.add('hidden');
 $('items').onclick=async e=>{const ed=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');if(ed)edit(ed.dataset.edit);if(del&&confirm('Permanently delete this item?')){const {error}=await db.from(section).delete().eq('id',del.dataset.delete);say(error?error.message:'Deleted.');await load()}};
-$('editor').onsubmit=async e=>{e.preventDefault();const title=$('title').value.trim(),id=$('recordId').value||slug(title),common={id,title,published:$('published').value==='true',sort_order:Number($('sortOrder').value)||0,updated_at:new Date().toISOString()};let row;if(section==='projects'){const links=$('links').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|');return {t:(p[0]||'Link').trim(),u:(p.slice(1).join('|')||'').trim()}}).filter(x=>x.u);row={...common,subtitle:$('subtitle').value,image_url:$('image').value,description:$('description').value.split('\n').map(x=>x.trim()).filter(Boolean),tags:$('tags').value.split(',').map(x=>x.trim()).filter(Boolean),links,accent_a:'#bdbdb7',accent_b:'#777777',accent_c:'#e5e5e1'}}else{row={...common,date_label:$('dateLabel').value,summary:$('summary').value,image_url:$('blogImage').value,url:$('url').value,accent_a:'#bdbdb7',accent_b:'#777777',accent_c:'#e5e5e1'}}const {error}=await db.from(section).upsert(row);if(error){say(error.message);return}say('Saved. Your published content will appear on the portfolio once its Supabase connection is configured.');$('editor').classList.add('hidden');await load()};
+$('editor').onsubmit=async e=>{
+ e.preventDefault();
+ const title=$('title').value.trim(),id=$('recordId').value||slug(title);
+ const common={id,title,published:$('published').value==='true',sort_order:Number($('sortOrder').value)||0,updated_at:new Date().toISOString()};
+ const file=section==='projects'?$('projectFile').files[0]:$('blogFile').files[0];
+ let imageUrl=section==='projects'?$('image').value.trim():$('blogImage').value.trim();
+ if(file){
+  if(!file.type.startsWith('image/')){say('Please choose an image file.');return}
+  if(file.size>5*1024*1024){say('Image is larger than 5 MB. Please choose a smaller file.');return}
+  say('Uploading image…');
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  const path=section+'/'+id+'-'+Date.now()+'.'+ext;
+  const {error:uploadError}=await db.storage.from('portfolio-media').upload(path,file,{contentType:file.type,upsert:false});
+  if(uploadError){say('Image upload failed: '+uploadError.message+' Check that the portfolio-media bucket and storage policies are set up.');return}
+  imageUrl=db.storage.from('portfolio-media').getPublicUrl(path).data.publicUrl;
+ }
+ let row;
+ if(section==='projects'){
+  const links=$('links').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|');return {t:(p[0]||'Link').trim(),u:(p.slice(1).join('|')||'').trim()}}).filter(x=>x.u);
+  row={...common,subtitle:$('subtitle').value,image_url:imageUrl,description:$('description').value.split('\n').map(x=>x.trim()).filter(Boolean),tags:$('tags').value.split(',').map(x=>x.trim()).filter(Boolean),links,accent_a:'#bdbdb7',accent_b:'#777777',accent_c:'#e5e5e1'};
+ }else{
+  row={...common,date_label:$('dateLabel').value,summary:$('summary').value,image_url:imageUrl,url:$('url').value,accent_a:'#bdbdb7',accent_b:'#777777',accent_c:'#e5e5e1'};
+ }
+ const {error}=await db.from(section).upsert(row);
+ if(error){say(error.message);return}
+ say('Saved successfully. Published items appear on your live portfolio.');
+ $('editor').classList.add('hidden');
+ await load();
+};
 (async()=>{if(!configured){say('Setup needed: create Supabase project, run supabase-setup.sql, then paste your Project URL and anon key here.')}else{db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data}=await db.auth.getSession();if(data.session){showApp(true);await load()}}})();
 </script></body></html>

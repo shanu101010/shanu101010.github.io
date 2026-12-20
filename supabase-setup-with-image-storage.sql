@@ -56,3 +56,42 @@ with check (exists (select 1 from public.admins where user_id = auth.uid()));
 
 -- After creating your account in the dashboard, run this separately with your Auth user UUID:
 -- insert into public.admins (user_id) values ('PASTE-YOUR-AUTH-USER-UUID-HERE');
+
+
+-- Public portfolio image storage. Uploads and changes are restricted to allowlisted admins.
+insert into storage.buckets (id, name, public)
+values ('portfolio-media', 'portfolio-media', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "Public can view portfolio media" on storage.objects;
+create policy "Public can view portfolio media"
+on storage.objects for select to public
+using (bucket_id = 'portfolio-media');
+
+drop policy if exists "Admins upload portfolio media" on storage.objects;
+create policy "Admins upload portfolio media"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'portfolio-media'
+  and exists (select 1 from public.admins where user_id = auth.uid())
+);
+
+drop policy if exists "Admins update portfolio media" on storage.objects;
+create policy "Admins update portfolio media"
+on storage.objects for update to authenticated
+using (
+  bucket_id = 'portfolio-media'
+  and exists (select 1 from public.admins where user_id = auth.uid())
+)
+with check (
+  bucket_id = 'portfolio-media'
+  and exists (select 1 from public.admins where user_id = auth.uid())
+);
+
+drop policy if exists "Admins delete portfolio media" on storage.objects;
+create policy "Admins delete portfolio media"
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'portfolio-media'
+  and exists (select 1 from public.admins where user_id = auth.uid())
+);
