@@ -262,15 +262,30 @@ h1>span:not(.px){color:#454545;text-shadow:calc(var(--ox)*.011em) calc(var(--oy)
 .scard p{margin:1.5vh auto auto;max-width:54ch;text-align:center;font-size:clamp(16px,1.8vw,21px);line-height:1.6}
 body{overflow-x:clip!important}
 @media(max-height:560px){.scard{top:calc(71px + var(--o));min-height:calc(100vh - 115px);min-height:calc(100svh - 115px);padding:12px 20px}.scard .top{padding-bottom:6px;font-size:13px}.scard header{padding-top:6px}.scard h3{font-size:20px;max-width:none}.scard .lk{margin-top:6px;padding:6px 18px;font-size:14px}.scard small{margin-top:6px;font-size:13px}.scard p{margin-top:4px;max-width:70ch;font-size:14px;line-height:1.4}}
-/* Images fill their frame, no white strips */
-.card .art:not(.filler){background:transparent!important}
-.card .art img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;padding:0!important}
-
-/* Blog cards: only image, title and Substack link */
-.bcard p,.bcard small{display:none!important}
-.bcard{height:auto!important;min-height:0!important}
-.bcard .lk{margin-top:14px!important;align-self:flex-start}
-/* Hide competition cards on All Projects and project pages */
+/* ===== Centred, wider layout ===== */
+section{padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+section h2{text-align:center}
+#projects .slider,#blogs .list,#blogs .slider,#pg-creations .slider,#about .abt,.deck,#competitions h2{width:100%;max-width:1400px;margin-left:auto;margin-right:auto}
+.ctl{justify-content:center}
+#contact{align-items:center;text-align:center}
+#contact .soc{justify-content:center}
+.page:not(#pg-creations){align-items:center}
+.page:not(#pg-creations)>p{margin-left:auto;margin-right:auto}
+.page>h2,.page>.meta,#pg-creations>p{text-align:center}
+#pg-creations>p{margin-left:auto;margin-right:auto}
+.cards .card h3{font-size:clamp(20px,1.7vw,25px)}
+@media(min-width:1025px){nav{grid-template-columns:1fr auto 1fr}}
+/* skill icons: white space inside each square */
+.skills{justify-content:flex-start}
+.skills li{background:#fff}
+.skills img{box-sizing:border-box;padding:15px;object-fit:contain}
+@media(max-width:600px){.skills img{padding:12px}}
+/* project and blog images fill their frame */
+.card .art:not(.filler){background:transparent}
+.card .art img{width:100%;height:100%;object-fit:cover;padding:0}
+.bcard .art{aspect-ratio:2/1}
+.bcard p,.bcard small{display:none}
+.bcard .lk{margin-top:14px;align-self:flex-start}
 body.inpage #competitions{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
