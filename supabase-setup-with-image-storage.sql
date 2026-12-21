@@ -95,3 +95,38 @@ using (
   bucket_id = 'portfolio-media'
   and exists (select 1 from public.admins where user_id = auth.uid())
 );
+
+
+-- Competitions and certificates (the stacking cards).
+create table if not exists public.achievements (
+  id text primary key,
+  kind text not null default 'Certification',
+  title text not null,
+  meta text default '',
+  summary text default '',
+  link_url text default '',
+  link_label text default 'View Certificate',
+  published boolean not null default true,
+  sort_order integer not null default 0,
+  updated_at timestamptz not null default now()
+);
+alter table public.achievements enable row level security;
+
+drop policy if exists "public reads published achievements" on public.achievements;
+create policy "public reads published achievements" on public.achievements for select to anon, authenticated using (published = true);
+drop policy if exists "admins manage achievements" on public.achievements;
+create policy "admins manage achievements" on public.achievements for all to authenticated
+using (exists (select 1 from public.admins where user_id = auth.uid()))
+with check (exists (select 1 from public.admins where user_id = auth.uid()));
+
+-- Your current four cards. Rows that already exist are left as they are.
+insert into public.achievements (id, kind, title, meta, summary, link_url, link_label, sort_order) values
+('techolution-company-hackathon','Competition','Techolution Company Hackathon','Finalist · UX Designer · 2026','Designed an end-to-end UX workflow and interface for a workforce resource allocation platform, advancing to the finalist round.','','',1),
+('rajasthan-royals-superr-selector-season-2','Competition','Rajasthan Royals SupeRR Selector (Season 2)','Participant & Analytics Submission · 2026','Developed an 11-slide statistical methodology and T20 match-pressure index presentation with sample-size adjustments.','','',2),
+('nptel-business-intelligence-analytics','Certification','NPTEL: Business Intelligence & Analytics','Elite Certified · 2026','Earned Elite certification covering data warehousing, OLAP, business analytics frameworks, and decision modeling.','https://drive.google.com/file/d/1pK5QbfC5OQfXHHX8VOjrZihGwzWoY-Et/view?usp=sharing','View Certificate',3),
+('nptel-augmented-design-thinking-using-hci','Certification','NPTEL: Augmented Design-Thinking Using HCI','Top 5% Certified · 2026','Ranked in the Top 5% nationwide in human-computer interaction, user research, prototyping, and Augmented design.','https://drive.google.com/file/d/1Uo9ebDXASRQ4AZQIfliq9wVKZqn-CHbj/view?usp=sharing','View Certificate',4)
+on conflict (id) do nothing;
+
+-- Clears the two stand-in links if an earlier version of this script added them.
+update public.achievements set link_url = '', link_label = ''
+where link_url in ('https://drive.google.com/drive/folders/1dRyZo4lO45F9gYJTXkWVWn-Ic0s-MRpK?usp=sharing', '#t20-cricket-analytics');

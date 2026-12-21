@@ -193,6 +193,16 @@ h1>span:not(.px){color:#454545;text-shadow:calc(var(--ox)*.011em) calc(var(--oy)
 #about .abt{box-shadow:0 30px 44px -24px rgba(0,0,0,.22)}
 .skills li:hover{box-shadow:0 12px 20px -10px rgba(0,0,0,.35)}
 
+/* Pages with a real image: no placeholder shapes, box fits the image. */
+.pimg:not(.filler){height:auto;flex:none;background:none}
+.pimg:not(.filler)::before,.pimg:not(.filler)::after{content:none}
+.page .pimg:not(.filler) img{position:static;display:block;width:100%;height:auto;max-height:80vh;padding:0}
+/* Cards: whole screenshot on top, text below. */
+.card,.cards .card,#projects .cards .card,.bcard{height:auto;min-height:0;justify-content:flex-start}
+.card .art,.bcard .art{position:relative;inset:auto;flex:none;width:100%;height:auto;aspect-ratio:16/9;margin:0 0 14px}
+.card .art:not(.filler){background:#fff}
+.card .art:not(.filler)::before,.card .art:not(.filler)::after{content:none}
+.card .art img{object-fit:contain}
 </style>
 </head>
 <body>

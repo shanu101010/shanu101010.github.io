@@ -106,7 +106,7 @@ body.inpage .page.on{display:flex}
 .back{color:var(--mute);text-decoration:none;font-size:16px;margin-bottom:18px;align-self:flex-start;font-weight:500}
 .back:hover{color:var(--ink)}
 .page .meta{color:var(--mute);margin:-14px 0 22px;font-weight:500}
-.pimg{height:min(52vh,440px);border-radius:20px;margin:6px 0 26px;max-width:900px;width:100%}
+.pimg{height:min(42vh,360px);border-radius:18px;margin:6px 0 22px;max-width:760px;width:100%;background:var(--card)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.chips span{border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px}
 .acts{display:flex;flex-wrap:wrap;gap:12px}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px;perspective:1600px;max-width:1000px}
@@ -118,8 +118,11 @@ a.card{color:var(--ink);text-decoration:none}
 .pimg::before{content:'';position:absolute;border-radius:50%;background:var(--b)}
 .pimg::after{content:'';position:absolute;border-radius:14%;background:var(--c);transform:rotate(18deg)}
 .card .art img,.pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+/* Detail-page project images stay fully visible; only small card thumbnails crop. */
+.page .pimg img{object-fit:contain;padding:8px}
+@media(max-width:600px){.pimg{height:min(36vh,280px);margin-bottom:18px}.page{padding-top:92px}}
 
-.bcard{height:380px;justify-content:flex-start;gap:8px}
+.bcard{height:350px;justify-content:flex-start;gap:8px}
 .bcard .art{position:relative;inset:auto;height:150px;flex:none;margin-bottom:10px}
 .bcard h3{margin-top:4px}
 .bcard p{margin:4px 0 0;font-size:15px;line-height:1.5}
@@ -136,6 +139,7 @@ a.card{color:var(--ink);text-decoration:none}
 .card .art::after{content:"";position:absolute;width:64px;height:64px;border-radius:14px;background:var(--c);right:14%;bottom:14%;transform:rotate(18deg)}
 .card h3{margin:0;font-weight:600;font-size:21px}
 .card small{color:var(--mute);margin-top:4px;font-size:14.5px;font-weight:500}
+
 a.mail{color:var(--ink);font-size:clamp(22px,4vw,40px);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px;font-weight:500}
 footer{position:relative;z-index:1;text-align:center;padding:30px;color:var(--mute);font-size:14px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -231,6 +235,33 @@ h1>span:not(.px){color:#454545;text-shadow:calc(var(--ox)*.011em) calc(var(--oy)
 }
 @media (hover:none){.skills li:hover{transform:none;box-shadow:none}}
 
+/* Pages with a real image: no placeholder shapes, box fits the image. */
+.pimg:not(.filler){height:auto;flex:none;background:none}
+.pimg:not(.filler)::before,.pimg:not(.filler)::after{content:none}
+.page .pimg:not(.filler) img{position:static;display:block;width:100%;height:auto;max-height:80vh;padding:0}
+/* Cards: whole screenshot on top, text below. */
+.card,.cards .card,#projects .cards .card,.bcard{height:auto;min-height:0;justify-content:flex-start}
+.card .art,.bcard .art{position:relative;inset:auto;flex:none;width:100%;height:auto;aspect-ratio:16/9;margin:0 0 14px}
+.card .art:not(.filler){background:#fff}
+.card .art:not(.filler)::before,.card .art:not(.filler)::after{content:none}
+.card .art img{object-fit:contain}
+/* Competitions & certificates: full-screen cards, stacked by the browser itself (no script). */
+#competitions{display:block;padding:90px 16px 60px}
+#competitions h2{max-width:1100px;margin:0 auto 24px;text-align:center}
+.deck{max-width:1100px;margin:0 auto}
+.deck::after{content:'';display:block;height:35vh}
+.scard{--o:0px;position:sticky;top:calc(79px + var(--o));box-sizing:border-box;width:100%;min-height:calc(100vh - 135px);min-height:calc(100svh - 135px);margin:0 0 calc(30px - var(--o));padding:clamp(18px,4vh,44px) clamp(18px,4vw,48px);display:flex;flex-direction:column;border-radius:24px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 -14px 34px -24px rgba(0,0,0,.55)}
+.scard+.scard{margin-top:45vh}
+.scard:nth-child(2){--o:10px}.scard:nth-child(3){--o:20px}.scard:nth-child(n+4){--o:30px}
+.scard .top{display:flex;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--line);color:var(--mute);font-size:15px;font-weight:500}
+.scard header{margin:auto 0 0;padding-top:2vh;text-align:center}
+.scard h3{margin:0 auto;max-width:20ch;font-size:clamp(24px,min(6.5vw,7.5vh),56px);line-height:1.15;font-weight:600;text-wrap:balance}
+.scard .lk{display:inline-block;margin-top:2.5vh;padding:10px 24px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-size:16px;font-weight:500}
+.scard .lk:hover{opacity:.85}.scard .lk:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.scard small{display:block;margin-top:2.5vh;text-align:center;color:var(--mute);font-size:clamp(14px,1.6vw,18px);font-weight:500}
+.scard p{margin:1.5vh auto auto;max-width:54ch;text-align:center;font-size:clamp(16px,1.8vw,21px);line-height:1.6}
+body{overflow-x:clip!important}
+@media(max-height:560px){.scard{top:calc(71px + var(--o));min-height:calc(100vh - 115px);min-height:calc(100svh - 115px);padding:12px 20px}.scard .top{padding-bottom:6px;font-size:13px}.scard header{padding-top:6px}.scard h3{font-size:20px;max-width:none}.scard .lk{margin-top:6px;padding:6px 18px;font-size:14px}.scard small{margin-top:6px;font-size:13px}.scard p{margin-top:4px;max-width:70ch;font-size:14px;line-height:1.4}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -321,30 +352,20 @@ h1>span:not(.px){color:#454545;text-shadow:calc(var(--ox)*.011em) calc(var(--oy)
 
 <!-- ===== COMPETITIONS & CERTIFICATIONS ===== -->
 <section id="competitions">
+ <div class="stage">
   <h2>Competitions &amp; Certifications</h2>
-  <div class="list">
-    <div class="tab" tabindex="0">
-      <div class="row2"><b>Techolution Company Hackathon</b><span>Finalist · UX Designer · 2026</span></div>
-      <div class="more"><div><p>Designed an end-to-end UX workflow and interface for a workforce resource allocation platform, advancing to the finalist round.</p></div></div>
-    </div>
-    <div class="tab" tabindex="0">
-      <div class="row2"><b>Rajasthan Royals SupeRR Selector (Season 2)</b><span>Participant &amp; Analytics Submission · 2026</span></div>
-      <div class="more"><div><p>Developed an 11-slide statistical methodology and T20 match-pressure index presentation with sample-size adjustments.</p></div></div>
-    </div>
-    <div class="tab" tabindex="0">
-      <div class="row2"><b>NPTEL: Business Intelligence &amp; Analytics</b><span>Elite Certified · 2026</span></div>
-      <div class="more"><div><p>Earned Elite certification covering data warehousing, OLAP, business analytics frameworks, and decision modeling.</p><a class="lk" href="https://drive.google.com/file/d/1pK5QbfC5OQfXHHX8VOjrZihGwzWoY-Et/view?usp=sharing" target="_blank" rel="noopener">View Certificate ↗</a></div></div>
-    </div>
-    <div class="tab" tabindex="0">
-      <div class="row2"><b>NPTEL: Augmented Design-Thinking Using HCI</b><span>Top 5% Certified · 2026</span></div>
-      <div class="more"><div><p>Ranked in the Top 5% nationwide in human-computer interaction, user research, prototyping, and Augmented design.</p><a class="lk" href="https://drive.google.com/file/d/1Uo9ebDXASRQ4AZQIfliq9wVKZqn-CHbj/view?usp=sharing" target="_blank" rel="noopener">View Certificate ↗</a></div></div>
-    </div>
+  <div class="deck">
+   <article class="scard"><div class="top"><span>Competition</span><span>1 / 4</span></div><header><h3>Techolution Company Hackathon</h3></header><small>Finalist · UX Designer · 2026</small><p>Designed an end-to-end UX workflow and interface for a workforce resource allocation platform, advancing to the finalist round.</p></article>
+   <article class="scard"><div class="top"><span>Competition</span><span>2 / 4</span></div><header><h3>Rajasthan Royals SupeRR Selector (Season 2)</h3></header><small>Participant &amp; Analytics Submission · 2026</small><p>Developed an 11-slide statistical methodology and T20 match-pressure index presentation with sample-size adjustments.</p></article>
+   <article class="scard"><div class="top"><span>Certification</span><span>3 / 4</span></div><header><h3>NPTEL: Business Intelligence &amp; Analytics</h3><a class="lk" href="https://drive.google.com/file/d/1pK5QbfC5OQfXHHX8VOjrZihGwzWoY-Et/view?usp=sharing" target="_blank" rel="noopener">View Certificate</a></header><small>Elite Certified · 2026</small><p>Earned Elite certification covering data warehousing, OLAP, business analytics frameworks, and decision modeling.</p></article>
+   <article class="scard"><div class="top"><span>Certification</span><span>4 / 4</span></div><header><h3>NPTEL: Augmented Design-Thinking Using HCI</h3><a class="lk" href="https://drive.google.com/file/d/1Uo9ebDXASRQ4AZQIfliq9wVKZqn-CHbj/view?usp=sharing" target="_blank" rel="noopener">View Certificate</a></header><small>Top 5% Certified · 2026</small><p>Ranked in the Top 5% nationwide in human-computer interaction, user research, prototyping, and Augmented design.</p></article>
   </div>
+ </div>
 </section>
 
 <!-- ===== BLOGS ===== -->
 <section id="blogs">
-  <h2>Blogs - coming soon</h2>
+  <h2>Writing</h2>
   <div class="list"></div>
 </section>
 
@@ -390,16 +411,7 @@ function mk(s,auto){var tr=s.querySelector('.cards'),cs=tr.children,dots=s.query
 var DATA_FALLBACK = {
   projects: [],
 
-  blogs: [
-    {
-      t:   'Coming Soon: Data, Product & UX Notes',
-      d:   'Dropping in a couple of days',
-      s:   'Writing deep dives on data analytics, product teardowns, and lessons from building at the intersection of AI and UX. Stay tuned.',
-      img: '',
-      u:   'https://substack.com',
-      a: '#bdbdb7', b: '#777777', c: '#e5e5e1'
-    }
-  ]
+  blogs: []
 };
 var DATA = DATA_FALLBACK;
 /* ===== END OF CONTENT ===== */
@@ -411,7 +423,7 @@ function pageHTML(o){return '<section class="page" id="pg-'+o.id+'"><a class="ba
 function render(){
  document.querySelector('#projects .cards').innerHTML=DATA.projects.length?DATA.projects.map(cardHTML).join(''):'<p class="empty-projects">New projects are being added. Check back soon.</p>';
  var ab=document.querySelector('#projects .all');if(ab)ab.outerHTML='<a class="alllink" href="#creations">All projects</a>';
- document.querySelector('#blogs .list').outerHTML='<div class="slider"><div class="vp"><div class="cards">'+DATA.blogs.map(blogHTML).join('')+'</div></div><div class="ctl"><button class="arr" data-d="-1" aria-label="Previous post">‹</button><span class="dots"></span><button class="arr" data-d="1" aria-label="Next post">›</button></div></div>';
+ document.querySelector('#blogs .list').outerHTML=DATA.blogs.length?'<div class="slider"><div class="vp"><div class="cards">'+DATA.blogs.map(blogHTML).join('')+'</div></div><div class="ctl"><button class="arr" data-d="-1" aria-label="Previous post">‹</button><span class="dots"></span><button class="arr" data-d="1" aria-label="Next post">›</button></div></div>':'<p class="empty-blogs">No posts here yet. New writing will appear here when published.</p>';
  document.querySelector('main').insertAdjacentHTML('beforeend','<section class="page" id="pg-creations"><a class="back" href="#home">← Back</a><h2>All Projects</h2><p>Everything I have built across data analytics, AI, and design. Tap a project to open it.</p><div class="pgrid">'+(DATA.projects.length?DATA.projects.map(cardHTML).join(''):'<p class="empty-projects">New projects will appear here once published from the admin dashboard.</p>')+'</div></section>'+DATA.projects.map(pageHTML).join(''));
  document.querySelectorAll('.card').forEach(bindTilt)}
 // Supabase CMS: project cards now come only from published database rows.
@@ -426,6 +438,7 @@ async function loadPortfolioContent(){
       client.from('projects').select('*').eq('published', true).order('sort_order').order('title'),
       client.from('blogs').select('*').eq('published', true).order('sort_order').order('title')
     ]);
+    loadAchievements(client);
     if (results[0].error) throw results[0].error;
     DATA.projects = (results[0].data || []).map(function(r){return {
       id:r.id,t:r.title,s:r.subtitle||'',img:r.image_url||'',
@@ -444,6 +457,16 @@ async function loadPortfolioContent(){
   document.querySelectorAll('.slider').forEach(function(s,k){mk(s,k==0)});
 }
 loadPortfolioContent();
+async function loadAchievements(client){
+  var res=await client.from('achievements').select('*').eq('published',true).order('sort_order').order('title');
+  if(res.error||!res.data||!res.data.length)return;
+  var esc=function(v){return String(v||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  document.querySelector('#competitions .deck').innerHTML=res.data.map(function(r,i){
+    var u=String(r.link_url||''),ok=/^(https?:\/\/|#)/i.test(u);
+    var link=ok?'<a class="lk" href="'+esc(u)+'"'+(u.charAt(0)=='#'?'':' target="_blank" rel="noopener"')+'>'+esc(r.link_label||'View Certificate')+'</a>':'';
+    return '<article class="scard"><div class="top"><span>'+esc(r.kind)+'</span><span>'+(i+1)+' / '+res.data.length+'</span></div><header><h3>'+esc(r.title)+'</h3>'+link+'</header><small>'+esc(r.meta)+'</small><p>'+esc(r.summary)+'</p></article>';
+  }).join('');
+}
 function scrollToAnchor(target,behavior){
  if(!target)return;
  requestAnimationFrame(function(){
