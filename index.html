@@ -262,6 +262,14 @@ h1>span:not(.px){color:#454545;text-shadow:calc(var(--ox)*.011em) calc(var(--oy)
 .scard p{margin:1.5vh auto auto;max-width:54ch;text-align:center;font-size:clamp(16px,1.8vw,21px);line-height:1.6}
 body{overflow-x:clip!important}
 @media(max-height:560px){.scard{top:calc(71px + var(--o));min-height:calc(100vh - 115px);min-height:calc(100svh - 115px);padding:12px 20px}.scard .top{padding-bottom:6px;font-size:13px}.scard header{padding-top:6px}.scard h3{font-size:20px;max-width:none}.scard .lk{margin-top:6px;padding:6px 18px;font-size:14px}.scard small{margin-top:6px;font-size:13px}.scard p{margin-top:4px;max-width:70ch;font-size:14px;line-height:1.4}}
+/* Images fill their frame, no white strips */
+.card .art:not(.filler){background:transparent!important}
+.card .art img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;padding:0!important}
+
+/* Blog cards: only image, title and Substack link */
+.bcard p,.bcard small{display:none!important}
+.bcard{height:auto!important;min-height:0!important}
+.bcard .lk{margin-top:14px!important;align-self:flex-start}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
